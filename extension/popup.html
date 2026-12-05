@@ -12,40 +12,43 @@
       <span class="connection-state" id="connectionState" title="API 状态"><span></span>未配置</span>
     </header>
 
-    <nav class="tabs" aria-label="功能切换">
-      <button class="tab is-active" data-tab="translate" aria-selected="true">翻译</button>
-      <button class="tab" data-tab="settings" aria-selected="false">设置</button>
+    <nav class="tabs" role="tablist" aria-label="功能切换">
+      <button type="button" class="tab is-active" role="tab" data-tab="translate" aria-controls="translateView" aria-selected="true">翻译</button>
+      <button type="button" class="tab" role="tab" data-tab="settings" aria-controls="settingsView" aria-selected="false">设置</button>
     </nav>
 
     <main>
-      <section class="view is-active" id="translateView">
+      <section class="view is-active" id="translateView" role="tabpanel">
         <div class="language-row">
           <select id="sourceLanguage" aria-label="源语言"></select>
-          <span class="direction" aria-hidden="true">→</span>
+          <button type="button" class="swap-button" id="swapLanguages" title="互换语言" aria-label="互换源语言与目标语言">⇄</button>
           <select id="targetLanguage" aria-label="目标语言"></select>
         </div>
 
         <label class="sr-only" for="sourceText">待翻译文本</label>
-        <textarea id="sourceText" rows="5" maxlength="10000" placeholder="输入或粘贴文本"></textarea>
-        <div class="text-meta"><span id="characterCount">0</span><span>/</span><span id="characterLimit">2000</span></div>
+        <textarea id="sourceText" rows="5" maxlength="10000" placeholder="输入或粘贴文本（Ctrl+Enter 翻译）"></textarea>
+        <div class="text-meta">
+          <button type="button" class="clear-text-button" id="clearTextButton" hidden title="清空输入">清空</button>
+          <span class="char-counter"><span id="characterCount">0</span>/<span id="characterLimit">10000</span></span>
+        </div>
 
-        <button class="primary-button" id="translateButton">
-          <span class="button-label">翻译</span>
+        <button type="button" class="primary-button" id="translateButton" title="Ctrl+Enter / ⌘+Enter">
           <span class="button-spinner" hidden></span>
+          <span class="button-label">翻译</span>
         </button>
 
         <section class="result-panel" id="resultPanel" hidden aria-live="polite">
           <div class="result-toolbar">
             <span id="resultStatus">译文</span>
-            <button class="icon-button" id="copyButton" title="复制译文" aria-label="复制译文">⧉</button>
+            <button type="button" class="icon-button" id="copyButton" title="复制译文" aria-label="复制译文">⧉</button>
           </div>
           <p id="resultText"></p>
         </section>
         <p class="inline-message" id="translateMessage" role="status"></p>
       </section>
 
-      <section class="view settings-view" id="settingsView">
-        <form id="settingsForm">
+      <section class="view settings-view" id="settingsView" role="tabpanel">
+        <form id="settingsForm" novalidate>
           <div class="field-row two-columns">
             <label>服务商
               <select id="provider">
@@ -67,7 +70,7 @@
 
           <label>API 密钥
             <span class="password-field">
-              <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-...">
+              <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-...（本地/内网可留空）">
               <button type="button" id="toggleApiKey" title="显示或隐藏密钥">显示</button>
             </span>
           </label>
@@ -82,21 +85,32 @@
             <label class="switch"><input id="showOriginal" type="checkbox"><span></span></label>
           </div>
 
-          <label>划词长度上限
-            <input id="maxSelectionLength" type="number" min="100" max="10000" step="100">
-          </label>
+          <div class="switch-row">
+            <div><strong>流式实时输出</strong><span>边生成边显示，显著缩短等待感</span></div>
+            <label class="switch"><input id="stream" type="checkbox"><span></span></label>
+          </div>
 
-          <p class="security-note">API 密钥保存在 Edge 本地存储中，不会写入网页。</p>
+          <div class="field-row two-columns compact-fields">
+            <label>划词长度上限
+              <input id="maxSelectionLength" type="number" min="100" max="10000" step="100">
+            </label>
+            <label>采样温度 (0–2)
+              <input id="temperature" type="number" min="0" max="2" step="0.01">
+            </label>
+          </div>
+
+          <p class="security-note">API 密钥保存在 Chrome 扩展本地存储中，不会暴露给网页脚本。公网地址携带密钥时强制要求 HTTPS。</p>
           <p class="inline-message" id="settingsMessage" role="status"></p>
 
           <div class="form-actions">
             <button type="button" class="secondary-button" id="testButton">测试连接</button>
-            <button type="submit" class="primary-button compact">保存</button>
+            <button type="submit" class="primary-button compact" id="saveButton">保存</button>
           </div>
         </form>
       </section>
     </main>
 
+    <script src="shared.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>

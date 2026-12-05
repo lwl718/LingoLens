@@ -1,13 +1,14 @@
 {
   "manifest_version": 3,
   "name": "LingoLens AI 实时翻译",
-  "version": "1.0.2",
-  "description": "小巧的划词实时翻译工具，支持 OpenAI 兼容的大模型 API。",
+  "version": "1.0.4",
+  "description": "小巧的划词实时翻译工具，支持 OpenAI 兼容的大模型 API 与流式输出。",
   "minimum_chrome_version": "109",
   "permissions": [
     "storage",
     "activeTab",
-    "contextMenus"
+    "contextMenus",
+    "scripting"
   ],
   "host_permissions": [
     "<all_urls>"
@@ -34,7 +35,7 @@
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["content.js"],
+      "js": ["shared.js", "content.js"],
       "run_at": "document_idle"
     }
   ],
